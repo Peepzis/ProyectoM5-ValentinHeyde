@@ -16,3 +16,16 @@ export async function createRepository(input: CreateRepositoryInput) {
         url: response.data.html_url,
     };
 }
+
+export async function listRepositories() {
+    const response = await octokit.rest.repos.listForAuthenticatedUser({
+        sort: "updated",
+        per_page: 30,
+    });
+
+    return response.data.map((repo) => ({
+        name: repo.full_name,
+        visibility: repo.visibility,
+        url: repo.html_url,
+    }));
+}

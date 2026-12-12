@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { registerCreateRepository } from "../tools/create-repository.js";
 import { z } from "zod";
 
 const server = new McpServer({
@@ -18,6 +19,7 @@ server.registerTool(
     }
 );
 
+registerCreateRepository(server);
 const transport = new StdioServerTransport();
 await server.connect(transport);
 console.error("MCP server iniciado");

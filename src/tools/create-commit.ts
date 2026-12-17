@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createCommitSchema } from "../schemas/index.js";
 import { createCommit } from "../github/operations.js";
+import { translateError } from "../errors/index.js";
 
 export function registerCreateCommit(server: McpServer) {
     server.registerTool(
@@ -11,10 +12,15 @@ export function registerCreateCommit(server: McpServer) {
             inputSchema: createCommitSchema.shape,
         },
         async (input) => {
-            const commit = await createCommit(input);
-            return {
-                content: [{ type: "text", text: `Archivo ${commit.path} ${commit.action}: ${commit.url}` }],
-            };
+            try {
+                const commit = await createCommit(input);
+                return {
+                    content: [{ type: "text", text: `Archivo ${commit.path} ${commit.action}: ${commit.url}` }],
+                };
+            } catch (error) {
+                throw translateError(error, input.repo)
+            }
+
         }
     );
 }

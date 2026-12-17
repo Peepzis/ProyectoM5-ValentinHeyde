@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { listRepositoriesSchema } from "../schemas/index.js";
 import { listRepositories } from "../github/operations.js";
+import { translateError } from "../errors/index.js";
 
 export function registerListRepositories(server: McpServer) {
     server.registerTool(
@@ -11,10 +12,14 @@ export function registerListRepositories(server: McpServer) {
             inputSchema: listRepositoriesSchema.shape,
         },
         async () => {
-            const repos = await listRepositories();
-            return {
-                content: [{ type: "text", text: JSON.stringify(repos, null, 2) }],
-            };
+            try {
+                const repos = await listRepositories();
+                return {
+                    content: [{ type: "text", text: JSON.stringify(repos, null, 2) }],
+                };
+            } catch (error) {
+                throw translateError(error, "");
+            }
         }
     );
 }

@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createIssueSchema } from "../schemas/index.js";
 import { createIssue } from "../github/operations.js";
+import { translateError } from "../errors/index.js";
 
 export function registerCreateIssue(server: McpServer) {
     server.registerTool(
@@ -11,10 +12,14 @@ export function registerCreateIssue(server: McpServer) {
             inputSchema: createIssueSchema.shape,
         },
         async (input) => {
-            const issue = await createIssue(input);
-            return {
-                content: [{ type: "text", text: `Issue #${issue.number} creado: ${issue.url}` }],
-            };
+            try {
+                const issue = await createIssue(input);
+                return {
+                    content: [{ type: "text", text: `Issue #${issue.number} creado: ${issue.url}` }],
+                };
+            } catch (error) {
+                throw translateError(error, input.repo);
+            }
         }
     );
 }

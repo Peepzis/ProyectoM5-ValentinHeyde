@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createRepositorySchema } from "../schemas/index.js";
 import { createRepository } from "../github/operations.js";
+import { translateError } from "../errors/index.js";
 
 export function registerCreateRepository(server: McpServer) {
     server.registerTool(
@@ -11,10 +12,15 @@ export function registerCreateRepository(server: McpServer) {
             inputSchema: createRepositorySchema.shape,
         },
         async (input) => {
-            const repo = await createRepository(input);
-            return {
-                content: [{ type: "text", text: `Repositorio ${repo.name} creado: ${repo.url}` }],
-            };
+            try {
+                const repo = await createRepository(input);
+                return {
+                    content: [{ type: "text", text: `Repositorio ${repo.name} creado: ${repo.url}` }],
+                };
+            } catch (error) {
+                throw translateError(error, input.name)
+            }
+
         }
     );
 }
